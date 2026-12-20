@@ -802,6 +802,7 @@
 풍미: [한 줄 풍미 요약, 모르면 공백]
 설명: [2~3문장 소개, 모르면 공백]
 용량: [720ml/1800ml/500ml 중 하나, 모르면 720ml]
+알코올도수: [예: 15도, 모르면 공백]
 보유: 1</pre>
       <button class="inp-guide-copy" id="inp-copy-btn" onclick="inpCopyPrompt()">프롬프트 복사</button>
     </div>
@@ -832,6 +833,7 @@
       <div class="inp-field"><label>지역</label><input id="inp-f-region" type="text" placeholder="나가사키"></div>
       <div class="inp-field"><label>일본주도</label><input id="inp-f-smv" type="text" placeholder="+3~+4"></div>
       <div class="inp-field"><label>산도 (선택)</label><input id="inp-f-acidity" type="text" placeholder="1.4"></div>
+      <div class="inp-field"><label>알코올도수 (선택)</label><input id="inp-f-abv" type="text" placeholder="15도"></div>
       <div class="inp-field"><label>열처리</label>
         <select id="inp-f-heat">
           <option value="">— 선택 —</option>
@@ -882,10 +884,10 @@
     <div class="inp-list-wrap" id="inp-list-wrap">
       <table>
         <thead>
-          <tr><th style="text-align:center;width:52px">이미지</th><th>이름</th><th>구분</th><th>제조년월</th><th>지역</th><th>일본주도</th><th>열처리</th><th>보유</th><th>용량</th><th>구매금액</th><th>주조회사</th><th>산도</th><th>쌀의 종류</th><th>정미도</th><th>풍미</th><th>설명</th></tr>
+          <tr><th style="text-align:center;width:52px">이미지</th><th>이름</th><th>구분</th><th>제조년월</th><th>지역</th><th>일본주도</th><th>열처리</th><th>보유</th><th>용량</th><th>구매금액</th><th>주조회사</th><th>산도</th><th>쌀의 종류</th><th>정미도</th><th>풍미</th><th>설명</th><th>알코올도수</th></tr>
         </thead>
         <tbody id="inp-tbl-body">
-          <tr><td colspan="16" style="text-align:center;padding:30px;color:var(--muted)">목록 편집 탭을 열면 불러옵니다</td></tr>
+          <tr><td colspan="17" style="text-align:center;padding:30px;color:var(--muted)">목록 편집 탭을 열면 불러옵니다</td></tr>
         </tbody>
       </table>
     </div>
@@ -1329,7 +1331,7 @@ function closeDetail(){ document.getElementById('detail-modal').classList.remove
 function showDetail(r,ctx,sr){
   var name=r[0],cat=r[1],date=r[2],region=r[3],smvRaw=r[4],heat=r[5],imgUrl=r[6];
   var stockVal=parseInt(r[7]); var stock=isNaN(stockVal)?1:stockVal;
-  var price=r[8]||'', drinkingNote=r[9]||'', brewery=r[10]||'', acidity=r[11]||'', rice=r[12]||'', polish=r[13]||'', flavor=r[14]||'', desc=r[15]||'', volume=r[16]||'';
+  var price=r[8]||'', drinkingNote=r[9]||'', brewery=r[10]||'', acidity=r[11]||'', rice=r[12]||'', polish=r[13]||'', flavor=r[14]||'', desc=r[15]||'', volume=r[16]||'', abv=r[17]||'';
   var smv=(!smvRaw||/^#/.test(smvRaw))?'-':(/^\d+$/.test(smvRaw.trim())?'+'+smvRaw.trim():smvRaw);
 
   var imgWrap=document.getElementById('dm-img-wrap');
@@ -1344,6 +1346,7 @@ function showDetail(r,ctx,sr){
 
   var pills=['<span class="dm-pill"><b>일본주도</b>'+h(smv)+'</span>'];
   if(acidity) pills.push('<span class="dm-pill"><b>산도</b>'+h(acidity)+'</span>');
+  if(abv)     pills.push('<span class="dm-pill"><b>알코올도수</b>'+h(abv)+'</span>');
   if(rice)    pills.push('<span class="dm-pill"><b>쌀의 종류</b>'+h(rice)+'</span>');
   if(polish)  pills.push('<span class="dm-pill"><b>정미도</b>'+h(polish)+'</span>');
   if(cat)     pills.push('<span class="dm-pill"><b>특정명칭</b>'+h(cat)+'</span>');
@@ -1608,6 +1611,7 @@ var INP_KEY_MAP=[
   {field:'flavor', keys:['풍미','flavor']},
   {field:'desc',   keys:['설명','소개','description']},
   {field:'volume', keys:['용량','ml','volume']},
+  {field:'abv',    keys:['알코올도수','알콜도수','도수','abv','alcohol']},
 ];
 function inpExtractKV(line){
   var t=line.match(/^\|\s*([^|\-\:]{1,20}?)\s*\|\s*([^|]+?)\s*\|?\s*$/);
@@ -1663,11 +1667,12 @@ function inpParse(){
   if(data.flavor)  document.getElementById('inp-f-flavor').value  = data.flavor;
   if(data.desc)    document.getElementById('inp-f-desc').value    = data.desc;
   if(data.volume)  inpSelectOpt('inp-f-volume', inpNormVolume(data.volume));
+  if(data.abv)     document.getElementById('inp-f-abv').value     = data.abv;
   if(Object.keys(data).length===0) alert('파싱 실패\n키:값 또는 마크다운 테이블 형식이 필요합니다.');
 }
 function inpClearAll(){
   document.getElementById('inp-paste').value='';
-  ['inp-f-name','inp-f-date','inp-f-region','inp-f-smv','inp-f-img','inp-f-price','inp-f-brewery','inp-f-acidity','inp-f-rice','inp-f-polish','inp-f-flavor','inp-f-desc'].forEach(function(id){document.getElementById(id).value='';});
+  ['inp-f-name','inp-f-date','inp-f-region','inp-f-smv','inp-f-img','inp-f-price','inp-f-brewery','inp-f-acidity','inp-f-rice','inp-f-polish','inp-f-flavor','inp-f-desc','inp-f-abv'].forEach(function(id){document.getElementById(id).value='';});
   document.getElementById('inp-f-cat').selectedIndex=0;
   document.getElementById('inp-f-heat').selectedIndex=0;
   document.getElementById('inp-f-volume').selectedIndex=0;
@@ -1686,7 +1691,7 @@ async function inpSheetsUpdateCell(cellRange, value){
 
 async function inpSheetsAppendRow(rowValues){
   var token=await inpGetDriveToken();
-  var url='https://sheets.googleapis.com/v4/spreadsheets/'+SHEET_ID+'/values/'+encodeURIComponent(INP_SHEET_NAME+'!A:Q')+':append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS';
+  var url='https://sheets.googleapis.com/v4/spreadsheets/'+SHEET_ID+'/values/'+encodeURIComponent(INP_SHEET_NAME+'!A:R')+':append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS';
   var res=await fetch(url,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({values:[rowValues]})});
   if(!res.ok){var e=await res.json().catch(function(){return{};});throw new Error((e.error&&e.error.message)||'HTTP '+res.status);}
 }
@@ -1701,7 +1706,7 @@ async function inpSave(){
     '',document.getElementById('inp-f-brewery').value.trim(),document.getElementById('inp-f-acidity').value.trim(),
     document.getElementById('inp-f-rice').value.trim(),document.getElementById('inp-f-polish').value.trim(),
     document.getElementById('inp-f-flavor').value.trim(),document.getElementById('inp-f-desc').value.trim(),
-    document.getElementById('inp-f-volume').value];
+    document.getElementById('inp-f-volume').value,document.getElementById('inp-f-abv').value.trim()];
   var btn=document.getElementById('inp-save-btn'), msg=document.getElementById('inp-save-msg');
   btn.disabled=true; btn.textContent='저장 중…'; msg.textContent='';
   try{
@@ -1733,7 +1738,7 @@ function inpParseCSV(text){
 }
 
 async function inpLoadList(){
-  document.getElementById('inp-tbl-body').innerHTML='<tr><td colspan="16" style="text-align:center;padding:30px;color:var(--muted)">불러오는 중…</td></tr>';
+  document.getElementById('inp-tbl-body').innerHTML='<tr><td colspan="17" style="text-align:center;padding:30px;color:var(--muted)">불러오는 중…</td></tr>';
   try{
     var res=await fetchWithTimeout(CSV_URL,15000);
     if(!res.ok) throw new Error('HTTP '+res.status);
@@ -1743,7 +1748,7 @@ async function inpLoadList(){
     inpRenderList(inpAllRows);
   } catch(e){
     var msg=e.name==='AbortError'?'응답 시간 초과 — 다시 시도해주세요':e.message;
-    document.getElementById('inp-tbl-body').innerHTML='<tr><td colspan="16" style="text-align:center;color:#922B21;padding:30px">불러오기 실패: '+msg+'</td></tr>';
+    document.getElementById('inp-tbl-body').innerHTML='<tr><td colspan="17" style="text-align:center;color:#922B21;padding:30px">불러오기 실패: '+msg+'</td></tr>';
     inpListLoaded=false;
   }
 }
@@ -1763,7 +1768,7 @@ function inpRenderList(rows){
     var r=item.data, sr=item.sheetRow;
     var imgUrl=r[6]||'';
     var imgCell='<td style="text-align:center;width:52px;cursor:pointer" onclick="inpOpenImgModal('+sr+')">'+(imgUrl?'<img class="inp-tbl-img" src="'+inpHe(imgUrl)+'" onerror="this.replaceWith(document.createTextNode(\'📷\'))" alt="">':'<span style="font-size:20px;opacity:.35">📷</span>')+'</td>';
-    var cols=[0,1,2,3,4,5,7,16,8,10,11,12,13,14,15].map(function(ci){
+    var cols=[0,1,2,3,4,5,7,16,8,10,11,12,13,14,15,17].map(function(ci){
       var v=r[ci]||''; var cls=v?'':'inp-td-empty';
       var shown=v;
       if(ci===15&&v){ cls+=' inp-td-desc'; shown=v.length>6?v.slice(0,6)+'…':v; }
@@ -1777,8 +1782,8 @@ function inpRenderList(rows){
 function inpOpenEdit(sheetRow,colIdx){
   var item=inpAllRows.find(function(r){return r.sheetRow===sheetRow;});
   if(!item) return;
-  var cols=['이름','구분','제조년월','지역','일본주도','열처리','이미지URL','보유','구매금액','시음평','주조회사','산도','쌀의 종류','정미도','풍미','설명','용량'];
-  var letters=['A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q'];
+  var cols=['이름','구분','제조년월','지역','일본주도','열처리','이미지URL','보유','구매금액','시음평','주조회사','산도','쌀의 종류','정미도','풍미','설명','용량','알코올도수'];
+  var letters=['A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q','R'];
   var cur=item.data[colIdx]||'';
   inpModalState={sheetRow:sheetRow, colIdx:colIdx, letter:letters[colIdx]};
   document.getElementById('inp-modal-title-text').textContent=cols[colIdx]+' 수정 ('+item.data[0]+')';
