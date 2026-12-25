@@ -169,7 +169,7 @@ a { -webkit-tap-highlight-color: transparent; }
   border: none; background: transparent; position: relative;
   min-width: 0; min-height: var(--tabs-h); padding: 7px 1px 8px;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
-  color: var(--muted); font-size: 11px; font-weight: 600; line-height: 1.1;
+  color: var(--muted); font-size: 12px; font-weight: 600; line-height: 1.1;
   white-space: nowrap; transition: color .15s ease;
 }
 .tab-btn svg { display: block; opacity: .85; }
@@ -1090,7 +1090,7 @@ select.ad-input option { background: var(--surface); color: var(--text); }
   #sort, select.sort-select { max-width: 128px; font-size: 12px; padding-right: 26px; }
   .modal-media { height: 200px; }
   .polish-label { flex-basis: 76px; font-size: 11.5px; }
-  .tab-btn { font-size: 10px; padding: 7px 0 8px; }
+  .tab-btn { font-size: 11px; padding: 7px 0 8px; }
 }
 @media (min-width: 520px) {
   .glass-rec-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
@@ -1368,7 +1368,7 @@ select.ad-input option { background: var(--surface); color: var(--text); }
 <!-- Tab bar -->
 <div class="tab-bar">
   <button class="tab-btn active" id="tb-list"  onclick="showTab('list')">📋 목록</button>
-  <button class="tab-btn"        id="tb-drunk" onclick="showTab('drunk')"><span style="display:inline-block;transform:rotate(180deg)">🍶</span> 주책</button>
+  <button class="tab-btn"        id="tb-drunk" onclick="showTab('drunk')"><span><span style="display:inline-block;transform:rotate(180deg)">🍶</span> 주책</span></button>
   <button class="tab-btn"        id="tb-map"   onclick="showTab('map')">🗾 지도</button>
   <button class="tab-btn"        id="tb-guide"  onclick="showTab('guide')">📖 가이드</button>
   <button class="tab-btn"        id="tb-market" onclick="showTab('market')">🏪 주막</button>
